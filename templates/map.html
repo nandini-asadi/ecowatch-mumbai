@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>EcoWatch Mumbai - Live Map</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="nav-brand">
+                <h1>🌍 EcoWatch Mumbai</h1>
+            </div>
+            <div class="nav-links">
+                <a href="/">Dashboard</a>
+                <a href="/map" class="active">Map</a>
+                <a href="/report">Report</a>
+                <a href="/admin">Admin</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="map-page">
+        <div class="map-controls">
+            <h2>Live Environmental Map</h2>
+            <div class="layer-controls">
+                <label><input type="checkbox" id="aqiLayer" checked> AQI Sensors</label>
+                <label><input type="checkbox" id="floodLayer" checked> Flood Sensors</label>
+                <label><input type="checkbox" id="wasteLayer" checked> Waste Hotspots</label>
+            </div>
+        </div>
+
+        <div id="map" class="map-container"></div>
+
+        <div class="map-legend">
+            <h4>Legend</h4>
+            <div class="legend-item">
+                <span class="legend-color aqi-good"></span>
+                <span>AQI Good (0-50)</span>
+            </div>
+            <div class="legend-item">
+                <span class="legend-color aqi-moderate"></span>
+                <span>AQI Moderate (51-100)</span>
+            </div>
+            <div class="legend-item">
+                <span class="legend-color aqi-poor"></span>
+                <span>AQI Poor (101+)</span>
+            </div>
+            <div class="legend-item">
+                <span class="legend-color flood-normal"></span>
+                <span>Flood Normal</span>
+            </div>
+            <div class="legend-item">
+                <span class="legend-color flood-warning"></span>
+                <span>Flood Warning</span>
+            </div>
+            <div class="legend-item">
+                <span class="legend-color waste-high"></span>
+                <span>Waste High Priority</span>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Initialize map centered on Mumbai
+        const map = L.map('map').setView([19.0760, 72.8777], 11);
+
+        // Add OpenStreetMap tiles
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors'
+        }).addTo(map);
+
+        // Layer groups
+        const aqiLayerGroup = L.layerGroup().addTo(map);
+        const floodLayerGroup = L.layerGroup().addTo(map);
+        const wasteLayerGroup = L.layerGroup().addTo(map);
+
+        // Load and display sensors
+        async function loadSensors() {
+            try {
+                const response = await fetch('/api/v1/sensors');
+                const data = await response.json();
+
+                // Add AQI sensors
+                data.aqi_sensors.forEach(sensor => {
+                    const color = getAQIColor(sensor.current_aqi);
+                    const marker = L.circleMarker([sensor.lat, sensor.lon], {
+                        color: color,
+                        fillColor: color,
+                        fillOpacity: 0.7,
+                        radius: 8
+                    }).bindPopup(`
+                        <strong>${sensor.name}</strong><br>
+                        AQI: ${sensor.current_aqi}<br>
+                        PM2.5: ${sensor.pm25} µg/m³<br>
+                        Status: ${sensor.status}
+                    `);
+                    aqiLayerGroup.addLayer(marker);
+                });
+
+                // Add flood sensors
+                data.flood_sensors.forEach(sensor => {
+                    const color = getFloodColor(sensor.alert_level);
+                    const marker = L.marker([sensor.lat, sensor.lon], {
+                        icon: L.divIcon({
+                            className: 'flood-marker',
+                            html: '🌊',
+                            iconSize: [20, 20]
+                        })
+                    }).bindPopup(`
+                        <strong>${sensor.name}</strong><br>
+                        Level: ${sensor.current_level_m}m<br>
+                        Alert: ${sensor.alert_level}<br>
+                        Flow: ${sensor.flow_rate_m3s} m³/s
+                    `);
+                    floodLayerGroup.addLayer(marker);
+                });
+
+            } catch (error) {
+                console.error('Error loading sensors:', error);
+            }
+        }
+
+        // Load waste hotspots
+        async function loadWasteHotspots() {
+            try {
+                const response = await fetch('/api/v1/waste/hotspots');
+                const data = await response.json();
+
+                data.hotspots.forEach(hotspot => {
+                    const color = getWasteColor(hotspot.urgency);
+                    const marker = L.marker([hotspot.lat, hotspot.lon], {
+                        icon: L.divIcon({
+                            className: 'waste-marker',
+                            html: '🗑️',
+                            iconSize: [20, 20]
+                        })
+                    }).bindPopup(`
+                        <strong>${hotspot.location_name}</strong><br>
+                        Urgency: ${hotspot.urgency}<br>
+                        Volume: ${hotspot.waste_volume_m3} m³<br>
+                        Types: ${hotspot.waste_types.join(', ')}<br>
+                        Confidence: ${(hotspot.confidence * 100).toFixed(0)}%
+                    `);
+                    wasteLayerGroup.addLayer(marker);
+                });
+
+            } catch (error) {
+                console.error('Error loading waste hotspots:', error);
+            }
+        }
+
+        // Color functions
+        function getAQIColor(aqi) {
+            if (aqi <= 50) return '#00e400';
+            if (aqi <= 100) return '#ffff00';
+            if (aqi <= 150) return '#ff7e00';
+            if (aqi <= 200) return '#ff0000';
+            return '#8f3f97';
+        }
+
+        function getFloodColor(alertLevel) {
+            switch (alertLevel) {
+                case 'normal': return '#00e400';
+                case 'caution': return '#ffff00';
+                case 'warning': return '#ff7e00';
+                case 'danger': return '#ff0000';
+                default: return '#888888';
+            }
+        }
+
+        function getWasteColor(urgency) {
+            switch (urgency) {
+                case 'low': return '#00e400';
+                case 'medium': return '#ffff00';
+                case 'high': return '#ff0000';
+                default: return '#888888';
+            }
+        }
+
+        // Layer control handlers
+        document.getElementById('aqiLayer').addEventListener('change', function(e) {
+            if (e.target.checked) {
+                map.addLayer(aqiLayerGroup);
+            } else {
+                map.removeLayer(aqiLayerGroup);
+            }
+        });
+
+        document.getElementById('floodLayer').addEventListener('change', function(e) {
+            if (e.target.checked) {
+                map.addLayer(floodLayerGroup);
+            } else {
+                map.removeLayer(floodLayerGroup);
+            }
+        });
+
+        document.getElementById('wasteLayer').addEventListener('change', function(e) {
+            if (e.target.checked) {
+                map.addLayer(wasteLayerGroup);
+            } else {
+                map.removeLayer(wasteLayerGroup);
+            }
+        });
+
+        // Load data when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            loadSensors();
+            loadWasteHotspots();
+        });
+    </script>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>🌍 EcoWatch Mumbai</h4>
+                <p>Advanced AI-powered environmental monitoring system for sustainable urban development in Mumbai.</p>
+            </div>
+            <div class="footer-section">
+                <h4>Research & Development</h4>
+                <p>Built using cutting-edge AI methodologies including Random Forest, CNN, clustering algorithms, and SVM classification as described in Bhattarai et al., 'AI in Environmental Monitoring and Conservation' (Nanotechnology Perceptions, 2024).</p>
+            </div>
+            <div class="footer-section">
+                <h4>Contact & Support</h4>
+                <p>For technical support, data partnerships, or research collaboration opportunities, please contact our development team.</p>
+                <p>&copy; 2025 EcoWatch Mumbai Initiative. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

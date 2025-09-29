@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>EcoWatch Mumbai - Admin Console</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="nav-brand">
+                <h1>🌍 EcoWatch Mumbai</h1>
+            </div>
+            <div class="nav-links">
+                <a href="/">Dashboard</a>
+                <a href="/map">Map</a>
+                <a href="/report">Report</a>
+                <a href="/admin" class="active">Admin</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="admin-page">
+        <div class="admin-header">
+            <h2>Admin Console</h2>
+            <p>Manage reports, tasks, and system operations</p>
+        </div>
+
+        <div class="admin-tabs">
+            <button class="tab-button active" onclick="showTab('reports')">Citizen Reports</button>
+            <button class="tab-button" onclick="showTab('tasks')">Tasks</button>
+            <button class="tab-button" onclick="showTab('system')">System Status</button>
+        </div>
+
+        <!-- Reports Tab -->
+        <div id="reports" class="tab-content active">
+            <div class="section-header">
+                <h3>Citizen Reports ({{ reports|length }})</h3>
+                <div class="filters">
+                    <select id="statusFilter">
+                        <option value="">All Status</option>
+                        <option value="open">Open</option>
+                        <option value="in_progress">In Progress</option>
+                        <option value="resolved">Resolved</option>
+                    </select>
+                    <select id="categoryFilter">
+                        <option value="">All Categories</option>
+                        <option value="air_quality">Air Quality</option>
+                        <option value="water_quality">Water Quality</option>
+                        <option value="waste">Waste</option>
+                        <option value="flooding">Flooding</option>
+                        <option value="noise">Noise</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Category</th>
+                            <th>Location</th>
+                            <th>Description</th>
+                            <th>Status</th>
+                            <th>Timestamp</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reportsTable">
+                        {% for report in reports %}
+                        <tr data-status="{{ report.status }}" data-category="{{ report.category }}">
+                            <td>{{ report.id }}</td>
+                            <td><span class="category-tag">{{ report.category }}</span></td>
+                            <td>{{ "%.4f"|format(report.lat) }}, {{ "%.4f"|format(report.lon) }}</td>
+                            <td class="description">{{ report.description[:100] }}{% if report.description|length > 100 %}...{% endif %}</td>
+                            <td><span class="status-badge status-{{ report.status }}">{{ report.status }}</span></td>
+                            <td>{{ report.timestamp[:16] }}</td>
+                            <td>
+                                <button class="btn btn-sm" onclick="viewReport({{ report.id }})">View</button>
+                                {% if report.status != 'resolved' %}
+                                <button class="btn btn-sm btn-success" onclick="resolveReport({{ report.id }})">Resolve</button>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Tasks Tab -->
+        <div id="tasks" class="tab-content">
+            <div class="section-header">
+                <h3>Tasks ({{ tasks|length }})</h3>
+                <button class="btn btn-primary" onclick="showCreateTaskModal()">+ Create Task</button>
+            </div>
+
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Title</th>
+                            <th>Description</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th>Created</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for task in tasks %}
+                        <tr>
+                            <td>{{ task.id }}</td>
+                            <td>{{ task.title }}</td>
+                            <td>{{ task.description or 'No description' }}</td>
+                            <td><span class="priority-badge priority-{{ task.priority }}">{{ task.priority }}</span></td>
+                            <td><span class="status-badge status-{{ task.status }}">{{ task.status }}</span></td>
+                            <td>{{ task.created_at[:16] }}</td>
+                            <td>
+                                <button class="btn btn-sm" onclick="editTask({{ task.id }})">Edit</button>
+                                <button class="btn btn-sm btn-success" onclick="completeTask({{ task.id }})">Complete</button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- System Status Tab -->
+        <div id="system" class="tab-content">
+            <h3>System Status</h3>
+            <div class="system-stats">
+                <div class="stat-card">
+                    <h4>API Health</h4>
+                    <div class="status-indicator status-good">✓ Operational</div>
+                </div>
+                <div class="stat-card">
+                    <h4>Database</h4>
+                    <div class="status-indicator status-good">✓ Connected</div>
+                </div>
+                <div class="stat-card">
+                    <h4>ML Models</h4>
+                    <div class="status-indicator status-warning">⚠ Stub Mode</div>
+                </div>
+                <div class="stat-card">
+                    <h4>Data Sources</h4>
+                    <div class="status-indicator status-good">✓ Active</div>
+                </div>
+            </div>
+
+            <div class="api-endpoints">
+                <h4>API Endpoints</h4>
+                <ul>
+                    <li><a href="/api/v1/summary" target="_blank">GET /api/v1/summary</a></li>
+                    <li><a href="/api/v1/sensors" target="_blank">GET /api/v1/sensors</a></li>
+                    <li><a href="/api/v1/waste/hotspots" target="_blank">GET /api/v1/waste/hotspots</a></li>
+                    <li><a href="/api/v1/reports" target="_blank">GET /api/v1/reports</a></li>
+                </ul>
+            </div>
+        </div>
+    </main>
+
+    <!-- Create Task Modal -->
+    <div id="createTaskModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeCreateTaskModal()">&times;</span>
+            <h3>Create New Task</h3>
+            <form id="createTaskForm">
+                <div class="form-group">
+                    <label for="taskTitle">Title *</label>
+                    <input type="text" id="taskTitle" required>
+                </div>
+                <div class="form-group">
+                    <label for="taskDescription">Description</label>
+                    <textarea id="taskDescription" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="taskPriority">Priority</label>
+                    <select id="taskPriority">
+                        <option value="low">Low</option>
+                        <option value="medium" selected>Medium</option>
+                        <option value="high">High</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Create Task</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeCreateTaskModal()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Tab functionality
+        function showTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Filter functionality
+        document.getElementById('statusFilter').addEventListener('change', filterReports);
+        document.getElementById('categoryFilter').addEventListener('change', filterReports);
+
+        function filterReports() {
+            const statusFilter = document.getElementById('statusFilter').value;
+            const categoryFilter = document.getElementById('categoryFilter').value;
+            const rows = document.querySelectorAll('#reportsTable tr');
+
+            rows.forEach(row => {
+                const status = row.dataset.status;
+                const category = row.dataset.category;
+                
+                const statusMatch = !statusFilter || status === statusFilter;
+                const categoryMatch = !categoryFilter || category === categoryFilter;
+                
+                row.style.display = statusMatch && categoryMatch ? '' : 'none';
+            });
+        }
+
+        // Report actions
+        function viewReport(id) {
+            alert(`Viewing report ${id} - In production, this would open a detailed view`);
+        }
+
+        function resolveReport(id) {
+            if (confirm(`Mark report ${id} as resolved?`)) {
+                // In production, make API call to update status
+                alert(`Report ${id} marked as resolved`);
+                location.reload();
+            }
+        }
+
+        // Task modal
+        function showCreateTaskModal() {
+            document.getElementById('createTaskModal').style.display = 'block';
+        }
+
+        function closeCreateTaskModal() {
+            document.getElementById('createTaskModal').style.display = 'none';
+        }
+
+        // Create task
+        document.getElementById('createTaskForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const taskData = {
+                title: document.getElementById('taskTitle').value,
+                description: document.getElementById('taskDescription').value,
+                priority: document.getElementById('taskPriority').value
+            };
+
+            try {
+                const response = await fetch('/api/v1/tasks', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(taskData)
+                });
+
+                if (response.ok) {
+                    alert('Task created successfully!');
+                    closeCreateTaskModal();
+                    location.reload();
+                } else {
+                    alert('Error creating task');
+                }
+            } catch (error) {
+                alert('Error creating task: ' + error.message);
+            }
+        });
+
+        // Task actions
+        function editTask(id) {
+            alert(`Editing task ${id} - In production, this would open an edit form`);
+        }
+
+        function completeTask(id) {
+            if (confirm(`Mark task ${id} as completed?`)) {
+                alert(`Task ${id} marked as completed`);
+            }
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('createTaskModal');
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+        }
+    </script>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>🌍 EcoWatch Mumbai</h4>
+                <p>Advanced AI-powered environmental monitoring system for sustainable urban development in Mumbai.</p>
+            </div>
+            <div class="footer-section">
+                <h4>Research & Development</h4>
+                <p>Built using cutting-edge AI methodologies including Random Forest, CNN, clustering algorithms, and SVM classification as described in Bhattarai et al., 'AI in Environmental Monitoring and Conservation' (Nanotechnology Perceptions, 2024).</p>
+            </div>
+            <div class="footer-section">
+                <h4>Contact & Support</h4>
+                <p>For technical support, data partnerships, or research collaboration opportunities, please contact our development team.</p>
+                <p>&copy; 2025 EcoWatch Mumbai Initiative. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

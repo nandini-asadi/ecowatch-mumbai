@@ -1,0 +1,120 @@
+{
+  "sensors": [
+    {
+      "id": "AQI001",
+      "name": "Bandra East",
+      "lat": 19.0596,
+      "lon": 72.8656,
+      "current_aqi": 87,
+      "pm25": 65.2,
+      "pm10": 89.1,
+      "status": "active",
+      "last_updated": "2025-09-15T14:30:00Z"
+    },
+    {
+      "id": "AQI002", 
+      "name": "Worli",
+      "lat": 19.0330,
+      "lon": 72.8570,
+      "current_aqi": 92,
+      "pm25": 71.8,
+      "pm10": 95.3,
+      "status": "active",
+      "last_updated": "2025-09-15T14:28:00Z"
+    },
+    {
+      "id": "AQI003",
+      "name": "Andheri West",
+      "lat": 19.1136,
+      "lon": 72.8697,
+      "current_aqi": 78,
+      "pm25": 58.4,
+      "pm10": 82.7,
+      "status": "active", 
+      "last_updated": "2025-09-15T14:32:00Z"
+    },
+    {
+      "id": "AQI004",
+      "name": "Colaba",
+      "lat": 19.0176,
+      "lon": 72.8562,
+      "current_aqi": 65,
+      "pm25": 48.9,
+      "pm10": 71.2,
+      "status": "active",
+      "last_updated": "2025-09-15T14:29:00Z"
+    },
+    {
+      "id": "AQI005",
+      "name": "Powai",
+      "lat": 19.1197,
+      "lon": 72.9059,
+      "current_aqi": 83,
+      "pm25": 62.1,
+      "pm10": 87.5,
+      "status": "active",
+      "last_updated": "2025-09-15T14:31:00Z"
+    },
+    {
+      "id": "AQI006",
+      "name": "Chembur",
+      "lat": 19.0633,
+      "lon": 72.8997,
+      "current_aqi": 95,
+      "pm25": 74.3,
+      "pm10": 98.7,
+      "status": "active",
+      "last_updated": "2025-09-15T14:27:00Z"
+    },
+    {
+      "id": "AQI007",
+      "name": "Malad West",
+      "lat": 19.1875,
+      "lon": 72.8424,
+      "current_aqi": 89,
+      "pm25": 67.8,
+      "pm10": 91.4,
+      "status": "active",
+      "last_updated": "2025-09-15T14:33:00Z"
+    },
+    {
+      "id": "AQI008",
+      "name": "Borivali East",
+      "lat": 19.2307,
+      "lon": 72.8567,
+      "current_aqi": 76,
+      "pm25": 56.7,
+      "pm10": 79.8,
+      "status": "active",
+      "last_updated": "2025-09-15T14:30:00Z"
+    },
+    {
+      "id": "AQI009",
+      "name": "Kurla West",
+      "lat": 19.0728,
+      "lon": 72.8826,
+      "current_aqi": 91,
+      "pm25": 70.2,
+      "pm10": 94.1,
+      "status": "maintenance",
+      "last_updated": "2025-09-15T12:15:00Z"
+    },
+    {
+      "id": "AQI010",
+      "name": "Santacruz East",
+      "lat": 19.0896,
+      "lon": 72.8656,
+      "current_aqi": 85,
+      "pm25": 63.9,
+      "pm10": 88.2,
+      "status": "active",
+      "last_updated": "2025-09-15T14:29:00Z"
+    }
+  ],
+  "metadata": {
+    "total_sensors": 10,
+    "active_sensors": 9,
+    "last_sync": "2025-09-15T14:35:00Z",
+    "data_source": "CPCB_Mumbai_Network"
+  }
+}

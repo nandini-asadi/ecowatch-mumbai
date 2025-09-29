@@ -1,0 +1,121 @@
+{
+  "reports": [
+    {
+      "id": 1,
+      "user_id": "citizen_001",
+      "lat": 19.0760,
+      "lon": 72.8777,
+      "category": "air_quality",
+      "description": "Heavy smoke from nearby construction site affecting visibility and breathing",
+      "photo_placeholder": "/static/images/report_001.jpg",
+      "timestamp": "2025-09-15T09:30:00Z",
+      "status": "open"
+    },
+    {
+      "id": 2,
+      "user_id": "citizen_002",
+      "lat": 19.0330,
+      "lon": 72.8570,
+      "category": "waste",
+      "description": "Large pile of plastic waste dumped near the seaface, attracting stray animals",
+      "photo_placeholder": "/static/images/report_002.jpg",
+      "timestamp": "2025-09-15T11:15:00Z",
+      "status": "in_progress"
+    },
+    {
+      "id": 3,
+      "user_id": null,
+      "lat": 19.1136,
+      "lon": 72.8697,
+      "category": "water_quality",
+      "description": "Oil spill observed in Bandra creek, dead fish floating on surface",
+      "photo_placeholder": "/static/images/report_003.jpg",
+      "timestamp": "2025-09-15T07:45:00Z",
+      "status": "resolved"
+    },
+    {
+      "id": 4,
+      "user_id": "citizen_004",
+      "lat": 19.0896,
+      "lon": 72.8656,
+      "category": "flooding",
+      "description": "Water logging on main road after morning rain, traffic severely affected",
+      "photo_placeholder": "/static/images/report_004.jpg",
+      "timestamp": "2025-09-15T08:20:00Z",
+      "status": "open"
+    },
+    {
+      "id": 5,
+      "user_id": "citizen_005",
+      "lat": 19.0176,
+      "lon": 72.8562,
+      "category": "air_quality",
+      "description": "Burning of garbage in open area causing thick black smoke",
+      "photo_placeholder": "/static/images/report_005.jpg",
+      "timestamp": "2025-09-15T13:10:00Z",
+      "status": "open"
+    },
+    {
+      "id": 6,
+      "user_id": "citizen_006",
+      "lat": 19.2307,
+      "lon": 72.8567,
+      "category": "waste",
+      "description": "Overflowing garbage bins near bus stop, waste scattered on road",
+      "photo_placeholder": "/static/images/report_006.jpg",
+      "timestamp": "2025-09-15T10:30:00Z",
+      "status": "in_progress"
+    },
+    {
+      "id": 7,
+      "user_id": "citizen_007",
+      "lat": 19.1197,
+      "lon": 72.9059,
+      "category": "noise",
+      "description": "Construction noise exceeding limits during night hours",
+      "photo_placeholder": "/static/images/report_007.jpg",
+      "timestamp": "2025-09-14T23:45:00Z",
+      "status": "resolved"
+    },
+    {
+      "id": 8,
+      "user_id": null,
+      "lat": 19.0633,
+      "lon": 72.8997,
+      "category": "water_quality",
+      "description": "Sewage discharge into creek, strong foul smell in the area",
+      "photo_placeholder": "/static/images/report_008.jpg",
+      "timestamp": "2025-09-15T06:15:00Z",
+      "status": "open"
+    },
+    {
+      "id": 9,
+      "user_id": "citizen_009",
+      "lat": 19.1875,
+      "lon": 72.8424,
+      "category": "air_quality",
+      "description": "Industrial emissions visible as yellow-brown haze over residential area",
+      "photo_placeholder": "/static/images/report_009.jpg",
+      "timestamp": "2025-09-15T14:00:00Z",
+      "status": "open"
+    },
+    {
+      "id": 10,
+      "user_id": "citizen_010",
+      "lat": 19.0728,
+      "lon": 72.8826,
+      "category": "flooding",
+      "description": "Manhole cover displaced due to water pressure, safety hazard for pedestrians",
+      "photo_placeholder": "/static/images/report_010.jpg",
+      "timestamp": "2025-09-15T12:00:00Z",
+      "status": "in_progress"
+    }
+  ],
+  "metadata": {
+    "total_reports": 10,
+    "open_reports": 5,
+    "in_progress_reports": 3,
+    "resolved_reports": 2,
+    "last_updated": "2025-09-15T14:30:00Z"
+  }
+}

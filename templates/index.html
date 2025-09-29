@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>EcoWatch Mumbai - Dashboard</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="nav-brand">
+                <h1>🌍 EcoWatch Mumbai</h1>
+            </div>
+            <div class="nav-links">
+                <a href="/" class="active">Dashboard</a>
+                <a href="/map">Map</a>
+                <a href="/report">Report</a>
+                <a href="/admin">Admin</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="dashboard">
+        <div class="dashboard-header">
+            <h2>Environmental Monitoring Dashboard</h2>
+            <p class="subtitle">Real-time AI-powered environmental insights for Mumbai</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card aqi">
+                <div class="stat-icon">🌫️</div>
+                <div class="stat-content">
+                    <h3>City AQI</h3>
+                    <div class="stat-value">{{ avg_aqi }}</div>
+                    <div class="stat-label">Moderate</div>
+                </div>
+            </div>
+
+            <div class="stat-card flood">
+                <div class="stat-icon">🌊</div>
+                <div class="stat-content">
+                    <h3>Flood Alerts</h3>
+                    <div class="stat-value">{{ flood_alerts }}</div>
+                    <div class="stat-label">Active Warnings</div>
+                </div>
+            </div>
+
+            <div class="stat-card waste">
+                <div class="stat-icon">🗑️</div>
+                <div class="stat-content">
+                    <h3>Waste Hotspots</h3>
+                    <div class="stat-value">{{ waste_count }}</div>
+                    <div class="stat-label">Detected</div>
+                </div>
+            </div>
+
+            <div class="stat-card health">
+                <div class="stat-icon">📊</div>
+                <div class="stat-content">
+                    <h3>Data Health</h3>
+                    <div class="stat-value">{{ data_health }}</div>
+                    <div class="stat-label">System Status</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="charts-section">
+            <div class="charts-grid">
+                <div class="chart-container">
+                    <h3>48-Hour AQI Trend</h3>
+                    <canvas id="aqiChart"></canvas>
+                </div>
+                
+                <div class="chart-container">
+                    <h3>Sensor Status Distribution</h3>
+                    <canvas id="sensorStatusChart"></canvas>
+                </div>
+                
+                <div class="chart-container">
+                    <h3>Flood Risk Levels</h3>
+                    <canvas id="floodRiskChart"></canvas>
+                </div>
+                
+                <div class="chart-container">
+                    <h3>Waste Hotspot Urgency</h3>
+                    <canvas id="wasteUrgencyChart"></canvas>
+                </div>
+                
+                <div class="chart-container">
+                    <h3>Report Categories (Last 7 Days)</h3>
+                    <canvas id="reportCategoriesChart"></canvas>
+                </div>
+                
+                <div class="chart-container">
+                    <h3>Environmental Quality Index</h3>
+                    <canvas id="environmentalIndexChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="quick-actions">
+            <h3>Quick Actions</h3>
+            <div class="action-buttons">
+                <a href="/map" class="btn btn-primary">View Live Map</a>
+                <a href="/report" class="btn btn-secondary">Submit Report</a>
+                <a href="/api/v1/summary" class="btn btn-outline">API Summary</a>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>🌍 EcoWatch Mumbai</h4>
+                <p>Advanced AI-powered environmental monitoring system for sustainable urban development in Mumbai.</p>
+            </div>
+            <div class="footer-section">
+                <h4>Research & Development</h4>
+                <p>Built using cutting-edge AI methodologies including Random Forest, CNN, clustering algorithms, and SVM classification as described in Bhattarai et al., 'AI in Environmental Monitoring and Conservation' (Nanotechnology Perceptions, 2024).</p>
+            </div>
+            <div class="footer-section">
+                <h4>Contact & Support</h4>
+                <p>For technical support, data partnerships, or research collaboration opportunities, please contact our development team.</p>
+                <p>&copy; 2025 EcoWatch Mumbai Initiative. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Load all dashboard charts
+        async function loadAllCharts() {
+            await Promise.all([
+                loadAQIChart(),
+                loadSensorStatusChart(),
+                loadFloodRiskChart(),
+                loadWasteUrgencyChart(),
+                loadReportCategoriesChart(),
+                loadEnvironmentalIndexChart()
+            ]);
+        }
+
+        // Add mobile responsiveness to all charts
+        const mobileOptions = {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: {
+                intersect: false,
+                mode: 'index'
+            }
+        };
+
+        // 1. AQI Trend Chart (Line Chart)
+        async function loadAQIChart() {
+            try {
+                const response = await fetch('/api/v1/forecast/air?lat=19.0760&lon=72.8777&horizon=48');
+                const data = await response.json();
+                
+                const ctx = document.getElementById('aqiChart').getContext('2d');
+                const labels = data.hourly_forecast.slice(0, 24).map(f => new Date(f.timestamp).getHours() + ':00');
+                const values = data.hourly_forecast.slice(0, 24).map(f => f.pm25);
+                
+                new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'PM2.5 (µg/m³)',
+                            data: values,
+                            borderColor: '#ff6b6b',
+                            backgroundColor: 'rgba(255, 107, 107, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            y: { beginAtZero: true, title: { display: true, text: 'PM2.5 (µg/m³)' } }
+                        }
+                    }
+                });
+            } catch (error) {
+                console.error('Error loading AQI chart:', error);
+            }
+        }
+
+        // 2. Sensor Status Chart (Doughnut Chart)
+        async function loadSensorStatusChart() {
+            try {
+                const response = await fetch('/api/v1/sensors');
+                const data = await response.json();
+                
+                const statusCounts = { active: 0, maintenance: 0, offline: 0 };
+                data.aqi_sensors.forEach(sensor => {
+                    statusCounts[sensor.status] = (statusCounts[sensor.status] || 0) + 1;
+                });
+                
+                const ctx = document.getElementById('sensorStatusChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Active', 'Maintenance', 'Offline'],
+                        datasets: [{
+                            data: [statusCounts.active, statusCounts.maintenance || 1, statusCounts.offline || 0],
+                            backgroundColor: ['#48bb78', '#ed8936', '#f56565']
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: { legend: { position: 'bottom' } }
+                    }
+                });
+            } catch (error) {
+                console.error('Error loading sensor status chart:', error);
+            }
+        }
+
+        // 3. Flood Risk Chart (Bar Chart)
+        async function loadFloodRiskChart() {
+            try {
+                const response = await fetch('/api/v1/sensors');
+                const data = await response.json();
+                
+                const riskLevels = { normal: 0, caution: 0, warning: 0, danger: 0 };
+                data.flood_sensors.forEach(sensor => {
+                    riskLevels[sensor.alert_level]++;
+                });
+                
+                const ctx = document.getElementById('floodRiskChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Normal', 'Caution', 'Warning', 'Danger'],
+                        datasets: [{
+                            label: 'Sensors',
+                            data: [riskLevels.normal, riskLevels.caution, riskLevels.warning, riskLevels.danger],
+                            backgroundColor: ['#48bb78', '#ed8936', '#f56565', '#9f1239']
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: { legend: { display: false } },
+                        scales: { y: { beginAtZero: true } }
+                    }
+                });
+            } catch (error) {
+                console.error('Error loading flood risk chart:', error);
+            }
+        }
+
+        // 4. Waste Urgency Chart (Polar Area)
+        async function loadWasteUrgencyChart() {
+            try {
+                const response = await fetch('/api/v1/waste/hotspots');
+                const data = await response.json();
+                
+                const urgencyCounts = { low: 0, medium: 0, high: 0 };
+                data.hotspots.forEach(hotspot => {
+                    urgencyCounts[hotspot.urgency]++;
+                });
+                
+                const ctx = document.getElementById('wasteUrgencyChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'polarArea',
+                    data: {
+                        labels: ['Low Priority', 'Medium Priority', 'High Priority'],
+                        datasets: [{
+                            data: [urgencyCounts.low, urgencyCounts.medium, urgencyCounts.high],
+                            backgroundColor: ['#48bb78', '#ed8936', '#f56565']
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: { legend: { position: 'bottom' } }
+                    }
+                });
+            } catch (error) {
+                console.error('Error loading waste urgency chart:', error);
+            }
+        }
+
+        // 5. Report Categories Chart (Horizontal Bar)
+        async function loadReportCategoriesChart() {
+            try {
+                const response = await fetch('/api/v1/reports');
+                const data = await response.json();
+                
+                const categories = {};
+                data.reports.forEach(report => {
+                    categories[report.category] = (categories[report.category] || 0) + 1;
+                });
+                
+                const ctx = document.getElementById('reportCategoriesChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: Object.keys(categories),
+                        datasets: [{
+                            label: 'Reports',
+                            data: Object.values(categories),
+                            backgroundColor: ['#667eea', '#764ba2', '#f093fb', '#f5576c', '#4facfe']
+                        }]
+                    },
+                    options: {
+                        indexAxis: 'y',
+                        responsive: true,
+                        plugins: { legend: { display: false } },
+                        scales: { x: { beginAtZero: true } }
+                    }
+                });
+            } catch (error) {
+                console.error('Error loading report categories chart:', error);
+            }
+        }
+
+        // 6. Environmental Quality Index (Radar Chart)
+        async function loadEnvironmentalIndexChart() {
+            try {
+                const [summaryRes, wasteRes] = await Promise.all([
+                    fetch('/api/v1/summary'),
+                    fetch('/api/v1/waste/hotspots')
+                ]);
+                
+                const summary = await summaryRes.json();
+                const waste = await wasteRes.json();
+                
+                // Calculate normalized scores (0-100)
+                const airQuality = Math.max(0, 100 - summary.city_aqi);
+                const floodSafety = Math.max(0, 100 - (summary.active_flood_alerts * 20));
+                const wasteManagement = Math.max(0, 100 - (waste.summary.high_urgency_count * 25));
+                const dataReliability = summary.data_health === 'Good' ? 95 : 70;
+                const citizenEngagement = Math.min(100, Object.keys(summary).length * 15);
+                
+                const ctx = document.getElementById('environmentalIndexChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'radar',
+                    data: {
+                        labels: ['Air Quality', 'Flood Safety', 'Waste Management', 'Data Reliability', 'Citizen Engagement'],
+                        datasets: [{
+                            label: 'Environmental Index',
+                            data: [airQuality, floodSafety, wasteManagement, dataReliability, citizenEngagement],
+                            borderColor: '#667eea',
+                            backgroundColor: 'rgba(102, 126, 234, 0.2)',
+                            pointBackgroundColor: '#667eea'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            r: {
+                                beginAtZero: true,
+                                max: 100,
+                                ticks: { stepSize: 20 }
+                            }
+                        }
+                    }
+                });
+            } catch (error) {
+                console.error('Error loading environmental index chart:', error);
+            }
+        }
+
+        // Load all charts when page loads
+        document.addEventListener('DOMContentLoaded', loadAllCharts);
+    </script>
+</body>
+</html>

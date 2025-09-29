@@ -1,0 +1,84 @@
+{
+  "sensors": [
+    {
+      "id": "FL001",
+      "name": "Mithi River - Mahim",
+      "lat": 19.0896,
+      "lon": 72.8656,
+      "current_level_m": 2.3,
+      "danger_level_m": 3.5,
+      "alert_level": "normal",
+      "flow_rate_m3s": 45.2,
+      "last_updated": "2025-09-15T14:25:00Z",
+      "status": "active"
+    },
+    {
+      "id": "FL002",
+      "name": "Mithi River - Kurla",
+      "lat": 19.0728,
+      "lon": 72.8826,
+      "current_level_m": 3.1,
+      "danger_level_m": 3.5,
+      "alert_level": "warning",
+      "flow_rate_m3s": 67.8,
+      "last_updated": "2025-09-15T14:27:00Z",
+      "status": "active"
+    },
+    {
+      "id": "FL003",
+      "name": "Dahisar River - Borivali",
+      "lat": 19.2307,
+      "lon": 72.8567,
+      "current_level_m": 1.8,
+      "danger_level_m": 2.8,
+      "alert_level": "normal",
+      "flow_rate_m3s": 23.4,
+      "last_updated": "2025-09-15T14:26:00Z",
+      "status": "active"
+    },
+    {
+      "id": "FL004",
+      "name": "Poisar River - Kandivali",
+      "lat": 19.2095,
+      "lon": 72.8526,
+      "current_level_m": 2.1,
+      "danger_level_m": 3.0,
+      "alert_level": "normal",
+      "flow_rate_m3s": 31.7,
+      "last_updated": "2025-09-15T14:24:00Z",
+      "status": "active"
+    },
+    {
+      "id": "FL005",
+      "name": "Oshiwara River - Andheri",
+      "lat": 19.1136,
+      "lon": 72.8697,
+      "current_level_m": 2.7,
+      "danger_level_m": 3.2,
+      "alert_level": "caution",
+      "flow_rate_m3s": 52.1,
+      "last_updated": "2025-09-15T14:28:00Z",
+      "status": "active"
+    },
+    {
+      "id": "FL006",
+      "name": "Mahul Creek - Chembur",
+      "lat": 19.0633,
+      "lon": 72.8997,
+      "current_level_m": 1.9,
+      "danger_level_m": 2.5,
+      "alert_level": "normal",
+      "flow_rate_m3s": 28.9,
+      "last_updated": "2025-09-15T14:29:00Z",
+      "status": "active"
+    }
+  ],
+  "metadata": {
+    "total_sensors": 6,
+    "active_sensors": 6,
+    "warning_count": 1,
+    "caution_count": 1,
+    "last_sync": "2025-09-15T14:30:00Z",
+    "data_source": "IMD_Mumbai_Flood_Network"
+  }
+}

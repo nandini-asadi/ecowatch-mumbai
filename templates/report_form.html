@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>EcoWatch Mumbai - Submit Report</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="nav-brand">
+                <h1>🌍 EcoWatch Mumbai</h1>
+            </div>
+            <div class="nav-links">
+                <a href="/">Dashboard</a>
+                <a href="/map">Map</a>
+                <a href="/report" class="active">Report</a>
+                <a href="/admin">Admin</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="report-page">
+        <div class="report-header">
+            <h2>Submit Environmental Report</h2>
+            <p>Help us monitor Mumbai's environment by reporting issues you observe</p>
+        </div>
+
+        {% if success %}
+        <div class="alert alert-success">
+            <strong>Success!</strong> {{ message }}
+        </div>
+        {% endif %}
+
+        <div class="report-container">
+            <div class="report-form">
+                <form action="/submit-report" method="post" id="reportForm">
+                    <div class="form-group">
+                        <label for="category">Issue Category *</label>
+                        <select id="category" name="category" required>
+                            <option value="">Select category...</option>
+                            <option value="air_quality">Air Quality</option>
+                            <option value="water_quality">Water Quality</option>
+                            <option value="waste">Waste Management</option>
+                            <option value="flooding">Flooding</option>
+                            <option value="noise">Noise Pollution</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="description">Description *</label>
+                        <textarea id="description" name="description" rows="4" 
+                                placeholder="Describe the environmental issue you observed..." required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Location *</label>
+                        <div class="location-inputs">
+                            <input type="number" id="lat" name="lat" placeholder="Latitude" step="any" required readonly>
+                            <input type="number" id="lon" name="lon" placeholder="Longitude" step="any" required readonly>
+                            <button type="button" id="getCurrentLocation" class="btn btn-outline">📍 Get Current Location</button>
+                        </div>
+                        <div id="locationMap" class="location-map"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="photo">Photo (Optional)</label>
+                        <input type="file" id="photo" name="photo" accept="image/*">
+                        <small>Upload a photo to help us understand the issue better</small>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Submit Report</button>
+                        <button type="reset" class="btn btn-secondary">Clear Form</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="report-info">
+                <h3>Reporting Guidelines</h3>
+                <ul>
+                    <li><strong>Be Specific:</strong> Provide detailed descriptions of what you observed</li>
+                    <li><strong>Include Location:</strong> Accurate location helps our response teams</li>
+                    <li><strong>Add Photos:</strong> Visual evidence helps verify and prioritize reports</li>
+                    <li><strong>Safety First:</strong> Don't put yourself at risk to document issues</li>
+                </ul>
+
+                <h3>What Happens Next?</h3>
+                <ol>
+                    <li>Your report is reviewed by our AI system</li>
+                    <li>High-priority issues are flagged for immediate attention</li>
+                    <li>Relevant authorities are notified automatically</li>
+                    <li>You can track progress in the admin dashboard</li>
+                </ol>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let map, marker;
+
+        // Initialize map
+        function initMap() {
+            map = L.map('locationMap').setView([19.0760, 72.8777], 11);
+            
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors'
+            }).addTo(map);
+
+            // Add click handler to set location
+            map.on('click', function(e) {
+                setLocation(e.latlng.lat, e.latlng.lng);
+            });
+        }
+
+        // Set location on map and form
+        function setLocation(lat, lon) {
+            document.getElementById('lat').value = lat.toFixed(6);
+            document.getElementById('lon').value = lon.toFixed(6);
+
+            // Remove existing marker
+            if (marker) {
+                map.removeLayer(marker);
+            }
+
+            // Add new marker
+            marker = L.marker([lat, lon]).addTo(map);
+            map.setView([lat, lon], 15);
+        }
+
+        // Get current location
+        document.getElementById('getCurrentLocation').addEventListener('click', function() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(function(position) {
+                    const lat = position.coords.latitude;
+                    const lon = position.coords.longitude;
+                    setLocation(lat, lon);
+                }, function(error) {
+                    alert('Error getting location: ' + error.message);
+                });
+            } else {
+                alert('Geolocation is not supported by this browser.');
+            }
+        });
+
+        // Form validation
+        document.getElementById('reportForm').addEventListener('submit', function(e) {
+            const lat = document.getElementById('lat').value;
+            const lon = document.getElementById('lon').value;
+            
+            if (!lat || !lon) {
+                e.preventDefault();
+                alert('Please select a location on the map or use current location.');
+                return false;
+            }
+        });
+
+        // Initialize map when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            initMap();
+        });
+    </script>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>🌍 EcoWatch Mumbai</h4>
+                <p>Advanced AI-powered environmental monitoring system for sustainable urban development in Mumbai.</p>
+            </div>
+            <div class="footer-section">
+                <h4>Research & Development</h4>
+                <p>Built using cutting-edge AI methodologies including Random Forest, CNN, clustering algorithms, and SVM classification as described in Bhattarai et al., 'AI in Environmental Monitoring and Conservation' (Nanotechnology Perceptions, 2024).</p>
+            </div>
+            <div class="footer-section">
+                <h4>Contact & Support</h4>
+                <p>For technical support, data partnerships, or research collaboration opportunities, please contact our development team.</p>
+                <p>&copy; 2025 EcoWatch Mumbai Initiative. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>
